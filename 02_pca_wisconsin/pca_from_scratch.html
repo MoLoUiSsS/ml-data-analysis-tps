@@ -1,0 +1,418 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);color:var(--color-text-primary);background:transparent;font-size:14px;line-height:1.65}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.nbtn{padding:7px 14px;border-radius:20px;cursor:pointer;font-size:12.5px;font-weight:500;border:0.5px solid var(--color-border-secondary);color:var(--color-text-secondary);background:transparent}
+.nbtn.on{background:#378ADD;border-color:#185FA5;color:#fff}
+.nbtn:hover:not(.on){background:var(--color-background-secondary)}
+.pg{display:none}.pg.on{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card h3{font-size:15px;font-weight:500;margin-bottom:10px}
+.blue-bar{border-left:3px solid #378ADD;padding:10px 14px;background:var(--color-background-secondary);border-radius:0 8px 8px 0;margin:8px 0;font-size:13px;line-height:1.7}
+.green-bar{border-left:3px solid #1D9E75;padding:10px 14px;background:var(--color-background-secondary);border-radius:0 8px 8px 0;margin:8px 0;font-size:13px;line-height:1.7}
+.red-bar{border-left:3px solid #E24B4A;padding:10px 14px;background:#FFF5F5;border-radius:0 8px 8px 0;margin:8px 0;font-size:13px;line-height:1.7;color:#501313}
+.amber-bar{border-left:3px solid #BA7517;padding:10px 14px;background:#FAEEDA;border-radius:0 8px 8px 0;margin:8px 0;font-size:13px;line-height:1.7;color:#412402}
+.big{font-size:28px;font-weight:500;color:#378ADD;text-align:center;margin:10px 0}
+.formula{font-family:var(--font-mono,monospace);background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);padding:4px 10px;border-radius:6px;font-size:13px;display:inline-block;margin:2px 0}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0}
+th{background:var(--color-background-secondary);padding:6px 8px;text-align:center;font-weight:500;border:0.5px solid var(--color-border-tertiary);font-size:12px}
+td{padding:5px 8px;text-align:center;border:0.5px solid var(--color-border-tertiary)}
+tr:nth-child(even) td{background:var(--color-background-secondary)}
+.hl td{background:#E6F1FB!important;color:#0C447C;font-weight:500}
+.hl2 td{background:#E1F5EE!important;color:#085041;font-weight:500}
+.step-row{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.stepnum{min-width:26px;height:26px;border-radius:50%;background:#378ADD;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.steptxt{font-size:13px;line-height:1.7;padding-top:3px}
+input[type=number]{width:70px;padding:4px 8px;border:0.5px solid var(--color-border-secondary);border-radius:6px;font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary);text-align:center}
+button.calc-btn{padding:7px 18px;border-radius:8px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:13px;cursor:pointer;font-weight:500;margin-top:8px}
+button.calc-btn:hover{background:#E6F1FB;border-color:#378ADD;color:#0C447C}
+.result-row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.rcard{background:var(--color-background-secondary);border-radius:8px;padding:10px 14px;text-align:center;min-width:100px;flex:1}
+.rcard .rlabel{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.rcard .rvalue{font-size:20px;font-weight:500;color:#378ADD}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+</style>
+
+<div class="nav" id="nav">
+  <button class="nbtn on" onclick="show(0)">1 — What is Std?</button>
+  <button class="nbtn" onclick="show(1)">2 — Standardizing (z-score)</button>
+  <button class="nbtn" onclick="show(2)">3 — Correlation</button>
+  <button class="nbtn" onclick="show(3)">4 — What is PCA?</button>
+  <button class="nbtn" onclick="show(4)">5 — Eigenvalues explained</button>
+  <button class="nbtn" onclick="show(5)">6 — Full PCA roadmap</button>
+</div>
+
+<div class="pg on" id="pg0">
+  <div class="card">
+    <h3>What is Standard Deviation (Std)?</h3>
+    <div class="blue-bar">
+      <b>In plain language:</b> Std tells you how far the values in your data are spread around the average (mean). Small std = values are close together. Large std = values are far apart.
+    </div>
+    <div style="margin:14px 0">
+      <b>Example — class scores: [2, 2, 3, 3, 3]</b><br>
+      <div style="display:flex;gap:4px;align-items:flex-end;height:80px;margin:10px 0">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+          <div style="background:#378ADD;width:30px;border-radius:3px 3px 0 0" id="b0"></div><span style="font-size:11px;color:var(--color-text-secondary)">I1</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+          <div style="background:#378ADD;width:30px;border-radius:3px 3px 0 0" id="b1"></div><span style="font-size:11px;color:var(--color-text-secondary)">I2</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+          <div style="background:#1D9E75;width:30px;border-radius:3px 3px 0 0" id="b2"></div><span style="font-size:11px;color:var(--color-text-secondary)">I3</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+          <div style="background:#1D9E75;width:30px;border-radius:3px 3px 0 0" id="b3"></div><span style="font-size:11px;color:var(--color-text-secondary)">I4</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+          <div style="background:#1D9E75;width:30px;border-radius:3px 3px 0 0" id="b4"></div><span style="font-size:11px;color:var(--color-text-secondary)">I5</span>
+        </div>
+        <div style="width:1px;background:#E24B4A;height:100%;margin-left:10px" id="meanline"></div>
+        <span style="font-size:11px;color:#E24B4A;white-space:nowrap" id="meanlabel"></span>
+      </div>
+    </div>
+    <h3 style="margin-bottom:8px">Step-by-step formula (use CUB column: 5,4,2,5,4,2,3,1,0,2,1,4,3,1,2)</h3>
+    <div class="step-row"><div class="stepnum">1</div><div class="steptxt"><b>Calculate the mean:</b><br>Mean = (5+4+2+5+4+2+3+1+0+2+1+4+3+1+2) / 15 = 39/15 = <b>2.60</b></div></div>
+    <div class="step-row"><div class="stepnum">2</div><div class="steptxt"><b>Subtract mean from each value (deviations):</b><br>
+      5−2.60=+2.40 &nbsp;|&nbsp; 4−2.60=+1.40 &nbsp;|&nbsp; 2−2.60=−0.60 &nbsp;|&nbsp; 5−2.60=+2.40 &nbsp;|&nbsp; 4−2.60=+1.40<br>
+      2−2.60=−0.60 &nbsp;|&nbsp; 3−2.60=+0.40 &nbsp;|&nbsp; 1−2.60=−1.60 &nbsp;|&nbsp; 0−2.60=−2.60 &nbsp;|&nbsp; 2−2.60=−0.60<br>
+      1−2.60=−1.60 &nbsp;|&nbsp; 4−2.60=+1.40 &nbsp;|&nbsp; 3−2.60=+0.40 &nbsp;|&nbsp; 1−2.60=−1.60 &nbsp;|&nbsp; 2−2.60=−0.60
+    </div></div>
+    <div class="step-row"><div class="stepnum">3</div><div class="steptxt"><b>Square each deviation:</b><br>
+      2.40²=5.76 &nbsp;|&nbsp; 1.40²=1.96 &nbsp;|&nbsp; 0.60²=0.36 &nbsp;|&nbsp; 2.40²=5.76 &nbsp;|&nbsp; 1.40²=1.96<br>
+      0.60²=0.36 &nbsp;|&nbsp; 0.40²=0.16 &nbsp;|&nbsp; 1.60²=2.56 &nbsp;|&nbsp; 2.60²=6.76 &nbsp;|&nbsp; 0.60²=0.36<br>
+      1.60²=2.56 &nbsp;|&nbsp; 1.40²=1.96 &nbsp;|&nbsp; 0.40²=0.16 &nbsp;|&nbsp; 1.60²=2.56 &nbsp;|&nbsp; 0.60²=0.36
+    </div></div>
+    <div class="step-row"><div class="stepnum">4</div><div class="steptxt"><b>Average the squared deviations (= Variance):</b><br>
+      Sum = 5.76+1.96+0.36+5.76+1.96+0.36+0.16+2.56+6.76+0.36+2.56+1.96+0.16+2.56+0.36 = <b>33.60</b><br>
+      Variance = 33.60 / 15 = <b>2.24</b>
+    </div></div>
+    <div class="step-row"><div class="stepnum">5</div><div class="steptxt"><b>Take the square root (= Std):</b><br>
+      Std(CUB) = √2.24 = <span style="color:#378ADD;font-weight:500;font-size:16px">1.497 ≈ 1.50</span>
+    </div></div>
+    <div class="formula" style="margin:10px 0;display:block">Std = √[ (1/n) × Σ(xᵢ − mean)² ]</div>
+    <div class="green-bar">
+      <b>What does 1.50 mean here?</b> On average, each child's CUB score is about 1.5 points away from the average (2.60). Some are closer (I5 with 4), some far (I9 with 0).
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Try it yourself — compute std for any 5 values</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      <input type="number" id="v1" value="2" min="0" max="9">
+      <input type="number" id="v2" value="4" min="0" max="9">
+      <input type="number" id="v3" value="1" min="0" max="9">
+      <input type="number" id="v4" value="5" min="0" max="9">
+      <input type="number" id="v5" value="3" min="0" max="9">
+      <button class="calc-btn" onclick="calcStd()">Calculate</button>
+    </div>
+    <div id="std-result" style="font-size:13px;line-height:1.8"></div>
+  </div>
+</div>
+
+<div class="pg" id="pg1">
+  <div class="card">
+    <h3>Why do we standardize? (z-score)</h3>
+    <div class="red-bar">
+      <b>Problem:</b> CUB scores go from 0 to 5. If you had another variable like "age in months" (120–150), the age variable would dominate any analysis just because its numbers are bigger. That's unfair — we want all variables to have equal weight.
+    </div>
+    <div class="blue-bar">
+      <b>Solution — the z-score:</b> Transform every value so that the variable has mean=0 and std=1. Now all variables are on the same scale and can be fairly compared.
+    </div>
+    <div class="formula" style="margin:10px 0;display:block;font-size:15px">z = (x − mean) / std</div>
+    <div class="green-bar">
+      <b>What z tells you:</b><br>
+      z = 0 → this value equals the average<br>
+      z = +1 → this value is 1 std above average (above average)<br>
+      z = −1 → this value is 1 std below average (below average)<br>
+      z = +2 → very high (2 stds above)<br>
+      z = −2 → very low (2 stds below)
+    </div>
+  </div>
+  <div class="card">
+    <h3>Full worked example — Child I1, CUB score = 5</h3>
+    <div class="step-row"><div class="stepnum">1</div><div class="steptxt">Mean(CUB) = 2.60, Std(CUB) = 1.50</div></div>
+    <div class="step-row"><div class="stepnum">2</div><div class="steptxt">z_CUB(I1) = (5 − 2.60) / 1.50 = 2.40 / 1.50 = <b style="color:#378ADD">+1.60</b><br>
+    → I1 scores 1.6 standard deviations ABOVE average on CUB. This child is strong at cubes.</div></div>
+    <div class="step-row"><div class="stepnum">3</div><div class="steptxt">Now for MEM score = 0: Mean(MEM) = 2.53, Std(MEM) = 0.99<br>
+    z_MEM(I1) = (0 − 2.53) / 0.99 = <b style="color:#E24B4A">−2.56</b><br>
+    → I1 is 2.56 stds BELOW average on memory. Very weak at memory.</div></div>
+    <h3 style="margin:14px 0 8px">All 15 children, CUB column → z-scores</h3>
+    <table>
+      <tr><th>Child</th><th>Raw CUB</th><th>− Mean (2.60)</th><th>÷ Std (1.50)</th><th>z-score</th></tr>
+      <tr class="hl"><td>I1</td><td>5</td><td>+2.40</td><td>÷1.50</td><td><b>+1.60</b></td></tr>
+      <tr><td>I2</td><td>4</td><td>+1.40</td><td>÷1.50</td><td>+0.93</td></tr>
+      <tr><td>I3</td><td>2</td><td>−0.60</td><td>÷1.50</td><td>−0.40</td></tr>
+      <tr class="hl"><td>I4</td><td>5</td><td>+2.40</td><td>÷1.50</td><td><b>+1.60</b></td></tr>
+      <tr><td>I5</td><td>4</td><td>+1.40</td><td>÷1.50</td><td>+0.93</td></tr>
+      <tr><td>I6</td><td>2</td><td>−0.60</td><td>÷1.50</td><td>−0.40</td></tr>
+      <tr><td>I7</td><td>3</td><td>+0.40</td><td>÷1.50</td><td>+0.27</td></tr>
+      <tr><td>I8</td><td>1</td><td>−1.60</td><td>÷1.50</td><td>−1.07</td></tr>
+      <tr class="hl2"><td>I9</td><td>0</td><td>−2.60</td><td>÷1.50</td><td><b>−1.73</b></td></tr>
+      <tr><td>I10</td><td>2</td><td>−0.60</td><td>÷1.50</td><td>−0.40</td></tr>
+      <tr><td>I11</td><td>1</td><td>−1.60</td><td>÷1.50</td><td>−1.07</td></tr>
+      <tr><td>I12</td><td>4</td><td>+1.40</td><td>÷1.50</td><td>+0.93</td></tr>
+      <tr><td>I13</td><td>3</td><td>+0.40</td><td>÷1.50</td><td>+0.27</td></tr>
+      <tr><td>I14</td><td>1</td><td>−1.60</td><td>÷1.50</td><td>−1.07</td></tr>
+      <tr><td>I15</td><td>2</td><td>−0.60</td><td>÷1.50</td><td>−0.40</td></tr>
+    </table>
+    <div class="amber-bar">Notice: after standardizing, mean of z-scores = 0, std of z-scores = 1. Every variable becomes comparable.</div>
+  </div>
+  <div class="card">
+    <h3>Interactive z-score calculator</h3>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:13px">
+      <span>Value x: <input type="number" id="zx" value="5" style="width:60px"></span>
+      <span>Mean: <input type="number" id="zm" value="2.60" style="width:70px"></span>
+      <span>Std: <input type="number" id="zs" value="1.50" style="width:70px"></span>
+      <button class="calc-btn" onclick="calcZ()">Get z-score</button>
+    </div>
+    <div id="z-result" style="font-size:14px;font-weight:500;color:#378ADD"></div>
+  </div>
+</div>
+
+<div class="pg" id="pg2">
+  <div class="card">
+    <h3>What is correlation and how do you calculate it?</h3>
+    <div class="blue-bar">
+      <b>Correlation r tells you:</b> Do two variables move together? If one goes up, does the other go up too (positive) or down (negative)?<br>
+      r is always between −1 and +1.
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0">
+      <div style="background:#E1F5EE;border-radius:8px;padding:10px;text-align:center">
+        <div style="font-size:20px;font-weight:500;color:#085041">r = +1</div>
+        <div style="font-size:12px;color:#085041">perfect positive<br>both go up together</div>
+      </div>
+      <div style="background:var(--color-background-secondary);border-radius:8px;padding:10px;text-align:center">
+        <div style="font-size:20px;font-weight:500">r = 0</div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">no relationship<br>completely independent</div>
+      </div>
+      <div style="background:#FCEBEB;border-radius:8px;padding:10px;text-align:center">
+        <div style="font-size:20px;font-weight:500;color:#501313">r = −1</div>
+        <div style="font-size:12px;color:#501313">perfect negative<br>one up, other down</div>
+      </div>
+    </div>
+    <div class="formula" style="display:block;margin:10px 0">r(X,Y) = (1/n) × Σ [ zₓᵢ × z_yᵢ ]</div>
+    <div class="blue-bar">You multiply the z-scores of each pair of values, sum them all, and divide by n. That's it.</div>
+  </div>
+  <div class="card">
+    <h3>Worked example: r(CUB, MEM) — do they correlate?</h3>
+    <table>
+      <tr><th>Child</th><th>z_CUB</th><th>z_MEM</th><th>Product (z_CUB × z_MEM)</th></tr>
+      <tr><td>I1</td><td>+1.60</td><td>−2.56</td><td class="hl" style=""><b>−4.10</b></td></tr>
+      <tr><td>I2</td><td>+0.93</td><td>−0.54</td><td>−0.50</td></tr>
+      <tr><td>I3</td><td>−0.40</td><td>+0.47</td><td>−0.19</td></tr>
+      <tr><td>I4</td><td>+1.60</td><td>+0.47</td><td>+0.75</td></tr>
+      <tr><td>I5</td><td>+0.93</td><td>−0.54</td><td>−0.50</td></tr>
+      <tr><td>I6</td><td>−0.40</td><td>+0.47</td><td>−0.19</td></tr>
+      <tr><td>I7</td><td>+0.27</td><td>−0.54</td><td>−0.15</td></tr>
+      <tr><td>I8</td><td>−1.07</td><td>+1.48</td><td>−1.58</td></tr>
+      <tr><td>I9</td><td>−1.73</td><td>+0.47</td><td>−0.81</td></tr>
+      <tr><td>I10</td><td>−0.40</td><td>+0.47</td><td>−0.19</td></tr>
+      <tr><td>I11</td><td>−1.07</td><td>−1.54</td><td>+1.65</td></tr>
+      <tr><td>I12</td><td>+0.93</td><td>−0.54</td><td>−0.50</td></tr>
+      <tr><td>I13</td><td>+0.27</td><td>+0.47</td><td>+0.13</td></tr>
+      <tr><td>I14</td><td>−1.07</td><td>+0.47</td><td>−0.50</td></tr>
+      <tr><td>I15</td><td>−0.40</td><td>−0.54</td><td>+0.22</td></tr>
+      <tr style="background:#E6F1FB"><td colspan="3"><b>Sum of products</b></td><td><b>−6.46</b></td></tr>
+      <tr style="background:#E6F1FB"><td colspan="3"><b>÷ n=15 → r =</b></td><td><b>−0.43</b></td></tr>
+    </table>
+    <div class="green-bar">
+      r(CUB, MEM) = −0.43 → moderate negative correlation.<br>
+      <b>Meaning:</b> Children who score high on visual-spatial tasks (CUB) tend to score lower on memory (MEM), and vice versa. They use different cognitive abilities.
+    </div>
+  </div>
+</div>
+
+<div class="pg" id="pg3">
+  <div class="card">
+    <h3>What is PCA and why do we need it?</h3>
+    <div class="red-bar">
+      <b>The problem:</b> We have 6 variables (CUB, PUZ, CAL, MEM, COM, VOC). That means we live in a 6-dimensional space — impossible to visualize or summarize easily.
+    </div>
+    <div class="blue-bar">
+      <b>PCA's job:</b> Find 2 (or 3) new directions in this space that capture the most important information, then project everything onto those directions so we can draw a 2D picture.
+    </div>
+    <div class="green-bar">
+      <b>Analogy — shadow on a wall:</b> Imagine holding a 3D object in front of a light. The shadow on the wall is a 2D projection. PCA finds the angle that gives the most informative shadow — where you can see the most detail about the shape.
+    </div>
+    <div class="amber-bar">
+      <b>What PCA produces:</b><br>
+      • New axes called <b>Principal Components (CP1, CP2, …)</b><br>
+      • CP1 captures the most variance, CP2 the second most, etc.<br>
+      • Each CP is a weighted combination of the original variables<br>
+      • All CPs are uncorrelated with each other (perpendicular/orthogonal)
+    </div>
+  </div>
+  <div class="card">
+    <h3>The big picture — what PCA gives you</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0">
+      <div style="border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:12px">
+        <div style="font-weight:500;margin-bottom:6px;font-size:13px">You put in:</div>
+        <div style="font-size:12px;line-height:1.8;color:var(--color-text-secondary)">• 15 children (rows)<br>• 6 test scores (columns)<br>• Raw data table (15×6)</div>
+      </div>
+      <div style="border:0.5px solid #378ADD;border-radius:8px;padding:12px;background:#E6F1FB">
+        <div style="font-weight:500;margin-bottom:6px;font-size:13px;color:#0C447C">You get out:</div>
+        <div style="font-size:12px;line-height:1.8;color:#185FA5">• Correlation matrix (6×6)<br>• Eigenvalues (λ₁…λ₆)<br>• Factor scores (positions of children)<br>• Loadings (positions of variables)<br>• 2D plot you can interpret</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pg" id="pg4">
+  <div class="card">
+    <h3>What is an eigenvalue? — plain language first</h3>
+    <div class="blue-bar">
+      <b>Think of it as a score for each component:</b> After PCA finds a new axis (CP1), the eigenvalue λ₁ tells you <i>how much of the total variance that axis captured</i>. A big eigenvalue = that axis is very important. A small eigenvalue = that axis adds almost nothing new.
+    </div>
+    <div class="amber-bar">
+      <b>Total variance rule:</b> In standardized PCA, each variable contributes exactly 1 unit of variance. So the total variance = number of variables = p = 6.<br>
+      The eigenvalues must always add up to p: λ₁ + λ₂ + … + λ₆ = 6
+    </div>
+    <div class="green-bar">
+      <b>Analogy — cutting a pizza:</b> You have a pizza with 6 slices (= 6 units of information). PCA recuts it into unequal pieces. The biggest piece (CP1) gets λ₁ = 2.77 slices worth. The second biggest (CP2) gets λ₂ = 1.76 slices. The total pizza never changes — it's still 6 slices total.
+    </div>
+  </div>
+  <div class="card">
+    <h3>How to USE eigenvalues (what you actually calculate)</h3>
+    <div class="step-row"><div class="stepnum">1</div><div class="steptxt"><b>You are GIVEN the eigenvalues</b> from the software (or your professor gives them). You don't need to calculate them by hand — they come from "diagonalizing the correlation matrix," which is a computer operation.</div></div>
+    <div class="step-row"><div class="stepnum">2</div><div class="steptxt"><b>What you DO calculate from them:</b><br>
+      % inertia of CPk = <span class="formula">λₖ / p × 100</span><br>
+      Example: CP1 → 2.774 / 6 × 100 = <b>46.2%</b>
+    </div></div>
+    <div class="step-row"><div class="stepnum">3</div><div class="steptxt"><b>Cumulative %:</b> Add up the % values one by one.<br>
+      After CP1: 46.2% &nbsp;|&nbsp; After CP2: 46.2 + 29.4 = <b>75.6%</b> &nbsp;|&nbsp; After CP3: 75.6+12.8=88.4%…
+    </div></div>
+    <div class="step-row"><div class="stepnum">4</div><div class="steptxt"><b>Kaiser criterion:</b> Keep CPk if λₖ > 1. A component explaining less than 1 unit of variance explains less than a single original variable — not worth keeping.</div></div>
+    <table style="margin-top:10px">
+      <tr><th>Component</th><th>λ (eigenvalue)</th><th>Calculation</th><th>% Inertia</th><th>Cumulative</th><th>Keep?</th></tr>
+      <tr class="hl"><td>CP1</td><td>2.774</td><td>2.774/6×100</td><td>46.2%</td><td>46.2%</td><td>✅ λ>1</td></tr>
+      <tr class="hl"><td>CP2</td><td>1.762</td><td>1.762/6×100</td><td>29.4%</td><td>75.6%</td><td>✅ λ>1</td></tr>
+      <tr><td>CP3</td><td>0.768</td><td>0.768/6×100</td><td>12.8%</td><td>88.4%</td><td>❌ λ&lt;1</td></tr>
+      <tr><td>CP4</td><td>0.432</td><td>0.432/6×100</td><td>7.2%</td><td>95.6%</td><td>❌</td></tr>
+      <tr><td>CP5</td><td>0.168</td><td>0.168/6×100</td><td>2.8%</td><td>98.4%</td><td>❌</td></tr>
+      <tr><td>CP6</td><td>0.096</td><td>0.096/6×100</td><td>1.6%</td><td>100%</td><td>❌</td></tr>
+      <tr style="background:#E6F1FB"><td><b>SUM</b></td><td><b>6.000 = p</b></td><td>—</td><td><b>100%</b></td><td>—</td><td>—</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Practice — % inertia calculator</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;margin-bottom:8px">
+      <span>Eigenvalue λ: <input type="number" id="ev" value="2.774" style="width:80px"></span>
+      <span>p (num variables): <input type="number" id="ep" value="6" style="width:50px"></span>
+      <button class="calc-btn" onclick="calcEig()">Calculate</button>
+    </div>
+    <div id="eig-result" style="font-size:14px;line-height:1.8"></div>
+  </div>
+</div>
+
+<div class="pg" id="pg5">
+  <div class="card">
+    <h3>The complete PCA roadmap — every step you need</h3>
+    <div class="step-row"><div class="stepnum">1</div><div class="steptxt"><b>Start with raw data</b> (15 children × 6 variables). Each row is an individual, each column is a variable.</div></div>
+    <div class="step-row"><div class="stepnum">2</div><div class="steptxt"><b>Compute mean and std of each variable.</b><br>
+      Formula: Mean = Σxᵢ/n &nbsp;&nbsp; Std = √[(1/n)Σ(xᵢ−mean)²]
+    </div></div>
+    <div class="step-row"><div class="stepnum">3</div><div class="steptxt"><b>Standardize: compute z-scores for every cell.</b><br>
+      z = (x − mean) / std &nbsp;&nbsp; → Now every variable has mean=0, std=1
+    </div></div>
+    <div class="step-row"><div class="stepnum">4</div><div class="steptxt"><b>Compute the correlation matrix R (6×6).</b><br>
+      r(Xⱼ, Xₖ) = (1/n) Σ zⱼᵢ × zₖᵢ &nbsp;&nbsp; → diagonal is always 1
+    </div></div>
+    <div class="step-row"><div class="stepnum">5</div><div class="steptxt"><b>Get eigenvalues and eigenvectors from R.</b><br>
+      → Given by software. Eigenvalues = λ₁≥λ₂≥…≥λ₆, eigenvectors = u₁,u₂,…,u₆
+    </div></div>
+    <div class="step-row"><div class="stepnum">6</div><div class="steptxt"><b>Decide how many components to keep.</b><br>
+      Kaiser: keep λₖ > 1 &nbsp;|&nbsp; Elbow: look at the scree plot &nbsp;|&nbsp; Cumulative: keep ≥ 70–80%
+    </div></div>
+    <div class="step-row"><div class="stepnum">7</div><div class="steptxt"><b>Compute factor scores (coordinates of individuals).</b><br>
+      Fᵢₖ = Σⱼ zᵢⱼ × uₖⱼ &nbsp;&nbsp; → Where child i sits on component k
+    </div></div>
+    <div class="step-row"><div class="stepnum">8</div><div class="steptxt"><b>Compute contributions (CTR) of individuals.</b><br>
+      CTRᵢₖ = Fᵢₖ² / (n × λₖ) × 100 &nbsp;&nbsp; → Who drives this axis?
+    </div></div>
+    <div class="step-row"><div class="stepnum">9</div><div class="steptxt"><b>Compute cos² (quality of representation) of individuals.</b><br>
+      cos²(i,CPk) = Fᵢₖ² / Σ Fᵢₖ² &nbsp;&nbsp; → Is this child well shown in the plane?
+    </div></div>
+    <div class="step-row"><div class="stepnum">10</div><div class="steptxt"><b>Compute loadings (coordinates of variables).</b><br>
+      rⱼₖ = uₖⱼ × √λₖ &nbsp;&nbsp; → This = correlation between variable j and component k
+    </div></div>
+    <div class="step-row"><div class="stepnum">11</div><div class="steptxt"><b>Compute contributions of variables.</b><br>
+      CTRⱼₖ = rⱼₖ² / λₖ × 100 &nbsp;&nbsp; → Which variable drives this component?
+    </div></div>
+    <div class="step-row"><div class="stepnum">12</div><div class="steptxt"><b>Compute cos² of variables.</b><br>
+      cos²(j,CPk) = rⱼₖ² &nbsp;&nbsp; → Is this variable well shown in the plane?
+    </div></div>
+    <div class="step-row"><div class="stepnum">13</div><div class="steptxt"><b>Draw the two plots:</b><br>
+      • Factorial plane: individuals as dots (axes = CP1, CP2)<br>
+      • Correlation circle: variables as arrows from origin
+    </div></div>
+    <div class="step-row"><div class="stepnum">14</div><div class="steptxt"><b>Interpret:</b> name the components, identify groups, spot atypical individuals, find most-correlated variables.</div></div>
+  </div>
+  <div class="card">
+    <h3>Everything you must memorise — one table</h3>
+    <table>
+      <tr><th>What</th><th>Formula</th><th>Meaning</th></tr>
+      <tr><td>Mean</td><td class="formula">x̄ = Σxᵢ/n</td><td>Average value</td></tr>
+      <tr><td>Std</td><td class="formula">σ = √[(1/n)Σ(xᵢ−x̄)²]</td><td>Spread around mean</td></tr>
+      <tr><td>Z-score</td><td class="formula">z = (x − x̄) / σ</td><td>How many stds from mean</td></tr>
+      <tr><td>Correlation</td><td class="formula">r = (1/n)Σ zᵢ·zⱼ</td><td>−1 to +1, linear link</td></tr>
+      <tr><td>Sum of λ</td><td class="formula">Σλₖ = p</td><td>Total inertia = nb of variables</td></tr>
+      <tr><td>% Inertia</td><td class="formula">λₖ/p × 100</td><td>Variance explained by CPk</td></tr>
+      <tr><td>Kaiser rule</td><td class="formula">Keep if λₖ > 1</td><td>Worth more than 1 variable</td></tr>
+      <tr><td>Factor score</td><td class="formula">Fᵢₖ = Σⱼ zᵢⱼ uₖⱼ</td><td>Individual i's position on CPk</td></tr>
+      <tr><td>CTR individual</td><td class="formula">Fᵢₖ²/(n·λₖ)×100</td><td>Individual's pull on the axis</td></tr>
+      <tr><td>cos² individual</td><td class="formula">Fᵢₖ²/Σ Fᵢₖ²</td><td>Quality of representation</td></tr>
+      <tr><td>Loading (variable)</td><td class="formula">rⱼₖ = uₖⱼ√λₖ</td><td>Corr. between variable j and CPk</td></tr>
+      <tr><td>CTR variable</td><td class="formula">rⱼₖ²/λₖ × 100</td><td>Variable's pull on the axis</td></tr>
+      <tr><td>cos² variable</td><td class="formula">rⱼₖ²</td><td>Quality of representation</td></tr>
+    </table>
+  </div>
+</div>
+
+<script>
+function show(i){
+  document.querySelectorAll('.pg').forEach((p,j)=>p.classList.toggle('on',j===i));
+  document.querySelectorAll('.nbtn').forEach((b,j)=>b.classList.toggle('on',j===i));
+}
+
+function calcStd(){
+  const vals=[+document.getElementById('v1').value,+document.getElementById('v2').value,
+    +document.getElementById('v3').value,+document.getElementById('v4').value,+document.getElementById('v5').value];
+  const n=vals.length;
+  const m=vals.reduce((a,b)=>a+b,0)/n;
+  const devs=vals.map(v=>v-m);
+  const sq=devs.map(d=>d*d);
+  const variance=sq.reduce((a,b)=>a+b,0)/n;
+  const s=Math.sqrt(variance);
+  let html=`<b>Your values:</b> [${vals.join(', ')}]<br>`;
+  html+=`<b>Step 1 — Mean:</b> (${vals.join('+')})/5 = <span style="color:#378ADD;font-weight:500">${m.toFixed(3)}</span><br>`;
+  html+=`<b>Step 2 — Deviations:</b> [${devs.map(d=>d.toFixed(3)).join(', ')}]<br>`;
+  html+=`<b>Step 3 — Squared:</b> [${sq.map(s=>s.toFixed(3)).join(', ')}]<br>`;
+  html+=`<b>Step 4 — Variance:</b> ${sq.reduce((a,b)=>a+b,0).toFixed(3)} / 5 = ${variance.toFixed(3)}<br>`;
+  html+=`<b>Step 5 — Std = √${variance.toFixed(3)} = <span style="color:#378ADD;font-size:18px">${s.toFixed(3)}</span></b>`;
+  document.getElementById('std-result').innerHTML=html;
+}
+
+function calcZ(){
+  const x=+document.getElementById('zx').value;
+  const m=+document.getElementById('zm').value;
+  const s=+document.getElementById('zs').value;
+  if(s===0){document.getElementById('z-result').textContent='Std cannot be 0';return;}
+  const z=(x-m)/s;
+  const interp=z>1.5?'well above average':z>0.5?'above average':z>-0.5?'near average':z>-1.5?'below average':'well below average';
+  document.getElementById('z-result').innerHTML=`z = (${x} − ${m}) / ${s} = <b>${z.toFixed(3)}</b> → ${interp}`;
+}
+
+function calcEig(){
+  const lam=+document.getElementById('ev').value;
+  const p=+document.getElementById('ep').value;
+  const pct=(lam/p*100).toFixed(2);
+  document.getElementById('eig-result').innerHTML=
+    `% Inertia = ${lam} / ${p} × 100 = <b style="color:#378ADD;font-size:18px">${pct}%</b><br>`+
+    `This component explains <b>${pct}%</b> of the total variance.<br>`+
+    (lam>1?`<span style="color:#085041">✅ Kaiser: λ=${lam} > 1 → keep this component</span>`
+           :`<span style="color:#E24B4A">❌ Kaiser: λ=${lam} < 1 → discard this component</span>`);
+}
+
+calcStd();calcZ();calcEig();
+</script>

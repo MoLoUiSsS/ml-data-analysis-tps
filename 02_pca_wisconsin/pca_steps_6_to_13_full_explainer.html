@@ -1,0 +1,340 @@
+
+<style>
+.step-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.5rem}
+.step-btn{padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-secondary);font-size:12px;cursor:pointer;transition:all .15s}
+.step-btn.active{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info);font-weight:500}
+.panel{display:none}.panel.active{display:block}
+.cbox{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:.9rem 1.1rem;margin-bottom:.9rem;border:0.5px solid var(--color-border-tertiary)}
+.fbox{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:.65rem 1rem;font-family:var(--font-mono);font-size:13px;margin:8px 0;color:var(--color-text-primary)}
+.lbl{font-size:12px;color:var(--color-text-secondary);margin-bottom:.8rem;line-height:1.6}
+.tag{display:inline-block;padding:2px 9px;border-radius:var(--border-radius-md);font-size:12px;margin-right:4px;margin-bottom:6px}
+.ti{background:var(--color-background-info);color:var(--color-text-info)}
+.ts{background:var(--color-background-success);color:var(--color-text-success)}
+.tw{background:var(--color-background-warning);color:var(--color-text-warning)}
+.tp{background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-secondary)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+p{margin:.3rem 0;font-size:13px;color:var(--color-text-primary);line-height:1.6}
+.hi{color:var(--color-text-info);font-weight:500}
+.hw{color:var(--color-text-warning);font-weight:500}
+.hs{color:var(--color-text-success);font-weight:500}
+</style>
+
+<div class="step-nav">
+  <button class="step-btn active" onclick="show(0)">6 · Eigenvalues</button>
+  <button class="step-btn" onclick="show(1)">7 · Factor scores</button>
+  <button class="step-btn" onclick="show(2)">8 · Ind. CTR</button>
+  <button class="step-btn" onclick="show(3)">9 · Ind. cos²</button>
+  <button class="step-btn" onclick="show(4)">10 · Loadings</button>
+  <button class="step-btn" onclick="show(5)">11 · Var. CTR</button>
+  <button class="step-btn" onclick="show(6)">12 · Var. cos²</button>
+  <button class="step-btn" onclick="show(7)">13 · The two plots</button>
+</div>
+
+<!-- STEP 6 -->
+<div class="panel active" id="p0">
+  <div class="cbox">
+    <span class="tag ti">Step 6 — Deciding how many components to keep</span>
+    <p>PCA gives you as many components as you have variables (here: 6). But most of the information is packed into the first few. Your job is to decide where to stop.</p>
+    <p style="margin-top:.5rem;color:var(--color-text-secondary)">Think of it like music: PCA separates the loud instruments from the background noise. You keep the loud ones and drop the rest.</p>
+  </div>
+  <div class="row2">
+    <div class="cbox" style="margin:0">
+      <p style="font-weight:500">Rule 1 — Kaiser criterion</p>
+      <p>Keep components whose eigenvalue λ > 1.</p>
+      <p style="color:var(--color-text-secondary);margin-top:.4rem">Why 1? Because a standardised variable has variance = 1. A component with λ < 1 explains <em>less</em> than a single raw variable — not worth keeping.</p>
+    </div>
+    <div class="cbox" style="margin:0">
+      <p style="font-weight:500">Rule 2 — Cumulative inertia</p>
+      <p>Keep enough components to reach <span class="hi">≥ 70–80 %</span> of total variance explained.</p>
+      <p style="color:var(--color-text-secondary);margin-top:.4rem">Example: if CP1 = 45 % and CP2 = 28 %, together they explain 73 % → keep 2.</p>
+    </div>
+  </div>
+  <div class="cbox" style="margin-top:.9rem">
+    <p style="font-weight:500">Rule 3 — Scree plot (elbow)</p>
+    <p>Plot the eigenvalues from largest to smallest. Look for the "elbow" — the point where the curve bends and flattens. Keep the components before the elbow.</p>
+    <svg width="100%" viewBox="0 0 680 160">
+      <line x1="60" y1="20" x2="60" y2="130" stroke="var(--color-border-secondary)" stroke-width="0.5"/>
+      <line x1="60" y1="130" x2="600" y2="130" stroke="var(--color-border-secondary)" stroke-width="0.5"/>
+      <polyline points="100,35 200,65 300,105 400,118 500,125 580,128" fill="none" stroke="#185FA5" stroke-width="2"/>
+      <circle cx="100" cy="35" r="4" fill="#185FA5"/>
+      <circle cx="200" cy="65" r="4" fill="#185FA5"/>
+      <circle cx="300" cy="105" r="4" fill="#BA7517"/>
+      <circle cx="400" cy="118" r="4" fill="#BA7517"/>
+      <circle cx="500" cy="125" r="4" fill="#BA7517"/>
+      <circle cx="580" cy="128" r="4" fill="#BA7517"/>
+      <text x="100" y="152" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">CP1</text>
+      <text x="200" y="152" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">CP2</text>
+      <text x="300" y="152" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">CP3</text>
+      <text x="400" y="152" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">CP4</text>
+      <text x="500" y="152" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">CP5</text>
+      <text x="580" y="152" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">CP6</text>
+      <line x1="255" y1="15" x2="255" y2="130" stroke="#BA7517" stroke-width="1" stroke-dasharray="4 3"/>
+      <text x="260" y="28" font-size="11" fill="#BA7517">elbow → keep CP1 &amp; CP2</text>
+      <text x="38" y="38" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">λ</text>
+    </svg>
+    <p style="color:var(--color-text-secondary);font-size:12px">Blue dots = keep · Orange dots = drop</p>
+  </div>
+</div>
+
+<!-- STEP 7 -->
+<div class="panel" id="p1">
+  <div class="cbox">
+    <span class="tag ti">Step 7 — Factor scores (coordinates of individuals)</span>
+    <p>After choosing your components, you project each individual (child) onto those axes. The result is a new coordinate for that child in the PCA space.</p>
+    <p style="margin-top:.4rem;color:var(--color-text-secondary)">Think of it as giving each child a "score" on each component. Child I1 might score high on CP1 (verbal ability) and low on CP2 (spatial ability).</p>
+  </div>
+  <div class="fbox">F<sub>ik</sub> = Σ<sub>j</sub> z<sub>ij</sub> × u<sub>kj</sub></div>
+  <div class="lbl">
+    <strong>z<sub>ij</sub></strong> = standardised score of child i on variable j (mean=0, sd=1) &nbsp;|&nbsp;
+    <strong>u<sub>kj</sub></strong> = j-th entry of eigenvector k &nbsp;|&nbsp;
+    result = where child i sits on component k
+  </div>
+  <div class="row2">
+    <div class="cbox" style="margin:0">
+      <p style="font-weight:500">What does standardising do?</p>
+      <p>It removes the effect of different scales. Without it, a variable scored 0–100 would dominate one scored 0–5. After standardising, all 6 subtests have equal weight.</p>
+    </div>
+    <div class="cbox" style="margin:0">
+      <p style="font-weight:500">Intuition</p>
+      <p>You are taking a weighted combination of all 6 subtest scores. The weights come from the eigenvector. Children who score high on the variables that "point" in the CP1 direction will have a high F on CP1.</p>
+    </div>
+  </div>
+  <div class="cbox" style="margin-top:.9rem">
+    <p style="font-weight:500">Mini example (child I1, component CP1)</p>
+    <p>Suppose eigenvector u₁ = [0.4, 0.3, 0.5, 0.1, 0.5, 0.5] and I1's z-scores = [1.2, 1.0, 1.5, −0.3, 0.8, 0.6]</p>
+    <p style="margin-top:.4rem">F<sub>I1,1</sub> = (1.2×0.4) + (1.0×0.3) + (1.5×0.5) + (−0.3×0.1) + (0.8×0.5) + (0.6×0.5)</p>
+    <p>= 0.48 + 0.30 + 0.75 − 0.03 + 0.40 + 0.30 = <span class="hi">2.20</span></p>
+    <p style="color:var(--color-text-secondary)">I1 scores +2.20 on CP1 → sits far to the right on the factorial plane (high performer on verbal/academic tasks).</p>
+  </div>
+</div>
+
+<!-- STEP 8 -->
+<div class="panel" id="p2">
+  <div class="cbox">
+    <span class="tag ti">Step 8 — Individual contributions (CTR)</span>
+    <p>The contribution of individual i to component k answers: <em>"How much did this child pull the axis in its current direction?"</em></p>
+    <p style="margin-top:.4rem;color:var(--color-text-secondary)">A child with an extreme factor score (far from the centre) contributes a lot. A child near the centre contributes almost nothing to defining the axis.</p>
+  </div>
+  <div class="fbox">CTR<sub>ik</sub> = F<sub>ik</sub>² / (n × λ<sub>k</sub>) × 100</div>
+  <div class="lbl">
+    <strong>F<sub>ik</sub>²</strong> = factor score squared (always positive) &nbsp;|&nbsp;
+    <strong>n</strong> = number of individuals (here: 15) &nbsp;|&nbsp;
+    <strong>λ<sub>k</sub></strong> = eigenvalue of component k &nbsp;|&nbsp;
+    result = % contribution to component k
+  </div>
+  <div class="row2">
+    <div class="cbox" style="margin:0">
+      <p style="font-weight:500">Reference threshold</p>
+      <p>If all n individuals contributed equally, each would give <span class="hi">100/n %</span>. Here that's 100/15 = 6.7 %.</p>
+      <p style="color:var(--color-text-secondary);margin-top:.4rem">A child contributing much more than 6.7 % is an <em>influential individual</em> — they are largely responsible for that axis.</p>
+    </div>
+    <div class="cbox" style="margin:0">
+      <p style="font-weight:500">Important property</p>
+      <p>The sum of all individual CTRs for a given component = 100 %.</p>
+      <p style="color:var(--color-text-secondary);margin-top:.4rem">So contributions form a pie: each child owns a slice. Children far from the centre own large slices.</p>
+    </div>
+  </div>
+  <div class="cbox" style="margin-top:.9rem">
+    <p style="font-weight:500">Mini example</p>
+    <p>F<sub>I1,1</sub> = 2.20, n = 15, λ₁ = 2.8</p>
+    <p>CTR = 2.20² / (15 × 2.8) × 100 = 4.84 / 42 × 100 ≈ <span class="hi">11.5 %</span></p>
+    <p style="color:var(--color-text-secondary)">I1 contributes 11.5 % to CP1 — well above the 6.7 % threshold → influential individual.</p>
+  </div>
+</div>
+
+<!-- STEP 9 -->
+<div class="panel" id="p3">
+  <div class="cbox">
+    <span class="tag ti">Step 9 — Individual cos² (quality of representation)</span>
+    <p>The contribution (CTR) tells you who built the axis. The cos² tells you something different: <em>"Is this child well represented in the plane I'm looking at?"</em></p>
+    <p style="margin-top:.4rem;color:var(--color-text-secondary)">A child can have a low CTR (not influential) but still be well represented — or vice versa. They measure different things.</p>
+  </div>
+  <div class="fbox">cos²(i, CP<sub>k</sub>) = F<sub>ik</sub>² / Σ<sub>k</sub> F<sub>ik</sub>²</div>
+  <div class="lbl">
+    <strong>F<sub>ik</sub>²</strong> = factor score squared on component k &nbsp;|&nbsp;
+    <strong>Σ F<sub>ik</sub>²</strong> = sum of squared scores across ALL components &nbsp;|&nbsp;
+    result = fraction of the child's total variance captured by component k
+  </div>
+  <div class="row2">
+    <div class="cbox" style="margin:0">
+      <p style="font-weight:500">Quality in a plane (CP1 + CP2)</p>
+      <p>Add the two cos² values:<br>cos²<sub>plane</sub> = cos²(i,CP1) + cos²(i,CP2)</p>
+      <p style="color:var(--color-text-secondary);margin-top:.4rem">Close to 1 → the child's position in the 2D plot is trustworthy.<br>Close to 0 → the child is "hiding" in other dimensions — be cautious interpreting their position.</p>
+    </div>
+    <div class="cbox" style="margin:0">
+      <p style="font-weight:500">Shadow analogy</p>
+      <p>Imagine each child as a point floating in 6D space. Projecting onto the CP1–CP2 plane is like shining a light and looking at their shadow.</p>
+      <p style="color:var(--color-text-secondary);margin-top:.4rem">High cos² → the shadow faithfully shows where the child really is.<br>Low cos² → the shadow is misleadingly short or misplaced.</p>
+    </div>
+  </div>
+  <div class="cbox" style="margin-top:.9rem">
+    <p style="font-weight:500">Mini example</p>
+    <p>Suppose child I9's scores across all 6 components: F² = [0.1, 0.05, 3.2, 0.3, 0.1, 0.08] → Σ = 3.83</p>
+    <p>cos²(I9, CP1) = 0.10 / 3.83 ≈ 0.03 &nbsp;|&nbsp; cos²(I9, CP2) = 0.05 / 3.83 ≈ 0.01</p>
+    <p>cos²<sub>plane</sub> ≈ <span class="hw">0.04</span> → very poorly represented. I9's true position is mostly on CP3. Don't read too much into where it appears on the plot.</p>
+  </div>
+</div>
+
+<!-- STEP 10 -->
+<div class="panel" id="p4">
+  <div class="cbox">
+    <span class="tag ti">Step 10 — Loadings (coordinates of variables)</span>
+    <p>Now we switch from individuals to variables. A loading is the <em>correlation</em> between an original variable (e.g. VOC) and a principal component (e.g. CP1).</p>
+    <p style="margin-top:.4rem;color:var(--color-text-secondary)">It answers: "How strongly does vocabulary align with the first component?" Range: −1 to +1, exactly like Pearson correlation.</p>
+  </div>
+  <div class="fbox">r<sub>jk</sub> = u<sub>kj</sub> × √λ<sub>k</sub></div>
+  <div class="lbl">
+    <strong>u<sub>kj</sub></strong> = j-th entry of eigenvector k &nbsp;|&nbsp;
+    <strong>√λ<sub>k</sub></strong> = square root of eigenvalue k &nbsp;|&nbsp;
+    result = correlation between variable j and component k (this is what you plot as an arrow on the correlation circle)
+  </div>
+  <div class="row2">
+    <div class="cbox" style="margin:0">
+      <p style="font-weight:500">Why multiply by √λ ?</p>
+      <p>Eigenvectors have length 1 — they give direction but no scale. Multiplying by √λ converts them into proper correlation coefficients. Without this you'd have directions but no sense of strength.</p>
+    </div>
+    <div class="cbox" style="margin:0">
+      <p style="font-weight:500">Memory trick</p>
+      <p>The loading = the length of the arrow on the correlation circle. A long arrow (near the edge of the unit circle) = strong correlation with that component. A short arrow = weak correlation.</p>
+    </div>
+  </div>
+  <div class="cbox" style="margin-top:.9rem">
+    <p style="font-weight:500">Mini example</p>
+    <p>u₁ for VOC = 0.40, λ₁ = 2.8 &nbsp;→&nbsp; r<sub>VOC,1</sub> = 0.40 × √2.8 = 0.40 × 1.673 ≈ <span class="hi">0.67</span></p>
+    <p style="color:var(--color-text-secondary)">VOC has a moderate-to-strong positive correlation with CP1. Its arrow on the circle has length 0.67, pointing to the right.</p>
+  </div>
+</div>
+
+<!-- STEP 11 -->
+<div class="panel" id="p5">
+  <div class="cbox">
+    <span class="tag ti">Step 11 — Variable contributions (CTR)</span>
+    <p>Just like individuals, variables can contribute more or less to each component. This answers: <em>"Which subtest is most responsible for creating this axis?"</em></p>
+    <p style="margin-top:.4rem;color:var(--color-text-secondary)">Variables with high CTR on CP1 are the ones that define what CP1 measures. They help you name the component.</p>
+  </div>
+  <div class="fbox">CTR<sub>jk</sub> = r<sub>jk</sub>² / λ<sub>k</sub> × 100</div>
+  <div class="lbl">
+    <strong>r<sub>jk</sub>²</strong> = loading squared (always positive) &nbsp;|&nbsp;
+    <strong>λ<sub>k</sub></strong> = eigenvalue of component k &nbsp;|&nbsp;
+    result = % of component k explained by variable j
+  </div>
+  <div class="row2">
+    <div class="cbox" style="margin:0">
+      <p style="font-weight:500">Reference threshold</p>
+      <p>With p = 6 variables, equal contribution = 100/6 ≈ <span class="hi">16.7 %</span> each.</p>
+      <p style="color:var(--color-text-secondary);margin-top:.4rem">A variable with CTR well above 16.7 % is a key driver of that component.</p>
+    </div>
+    <div class="cbox" style="margin:0">
+      <p style="font-weight:500">Important property</p>
+      <p>Sum of all variable CTRs for a given component = 100 %.</p>
+      <p style="color:var(--color-text-secondary);margin-top:.4rem">Tip: high CTR + high cos² → variable is important AND well represented. High CTR + low cos² → influential but mostly on other axes.</p>
+    </div>
+  </div>
+  <div class="cbox" style="margin-top:.9rem">
+    <p style="font-weight:500">Mini example</p>
+    <p>r<sub>VOC,1</sub> = 0.67, λ₁ = 2.8 &nbsp;→&nbsp; CTR = 0.67² / 2.8 × 100 = 0.449 / 2.8 × 100 ≈ <span class="hi">16.0 %</span></p>
+    <p style="color:var(--color-text-secondary)">VOC contributes 16.0 % to CP1 — roughly equal to the fair share of 16.7 %. Moderate influence.</p>
+  </div>
+</div>
+
+<!-- STEP 12 -->
+<div class="panel" id="p6">
+  <div class="cbox">
+    <span class="tag ti">Step 12 — Variable cos² (quality of representation)</span>
+    <p>This answers: <em>"Is the arrow for variable j a trustworthy picture of that variable in this plane?"</em></p>
+    <p style="margin-top:.4rem;color:var(--color-text-secondary)">A variable can have a small loading (short arrow) either because it truly has little relation to the components — or because its true relationship is hiding in axes you're not displaying. cos² tells you which.</p>
+  </div>
+  <div class="fbox">cos²(j, CP<sub>k</sub>) = r<sub>jk</sub>²</div>
+  <div class="lbl">
+    That's it — just the loading squared. Range: 0 to 1. The sum over ALL components = 1 (the variable's total variance is fully decomposed across all axes).
+  </div>
+  <div class="row2">
+    <div class="cbox" style="margin:0">
+      <p style="font-weight:500">Quality in the plane (CP1 + CP2)</p>
+      <p>cos²<sub>plane</sub> = r²<sub>j1</sub> + r²<sub>j2</sub></p>
+      <p style="color:var(--color-text-secondary);margin-top:.4rem">Close to 1 → arrow is reliable, interpret freely.<br>Close to 0 → arrow is misleading, the variable lives mostly in CP3+ space.</p>
+    </div>
+    <div class="cbox" style="margin:0">
+      <p style="font-weight:500">Shadow analogy (variables)</p>
+      <p>The correlation circle is a 2D shadow of a 6D space. A variable whose true direction is perpendicular to the screen casts only a tiny shadow — the arrow looks short not because it's unimportant, but because you're seeing it edge-on.</p>
+    </div>
+  </div>
+  <svg width="100%" viewBox="0 0 680 150">
+    <defs><marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+    <circle cx="170" cy="75" r="60" fill="none" stroke="var(--color-border-secondary)" stroke-width="0.5"/>
+    <line x1="170" y1="75" x2="222" y2="29" stroke="#185FA5" stroke-width="2" marker-end="url(#arrC)"/>
+    <text x="170" y="148" text-anchor="middle" font-size="11" fill="var(--color-text-info)">cos² ≈ 0.90 — trustworthy arrow</text>
+    <circle cx="450" cy="75" r="60" fill="none" stroke="var(--color-border-secondary)" stroke-width="0.5"/>
+    <line x1="450" y1="75" x2="462" y2="45" stroke="#BA7517" stroke-width="2" marker-end="url(#arrC)"/>
+    <text x="450" y="148" text-anchor="middle" font-size="11" fill="var(--color-text-warning)">cos² ≈ 0.18 — misleading arrow</text>
+    <text x="170" y="14" text-anchor="middle" font-size="12" fill="var(--color-text-secondary)">Arrow near circle edge</text>
+    <text x="450" y="14" text-anchor="middle" font-size="12" fill="var(--color-text-secondary)">Arrow near centre</text>
+  </svg>
+</div>
+
+<!-- STEP 13 -->
+<div class="panel" id="p7">
+  <div class="cbox">
+    <span class="tag ti">Step 13 — The two plots: factorial plane + correlation circle</span>
+    <p>PCA always produces two complementary graphs on the same axes (CP1 horizontal, CP2 vertical). They are read separately but interpreted together.</p>
+  </div>
+  <div class="row2" style="margin-bottom:.9rem">
+    <div>
+      <p style="font-weight:500;margin-bottom:6px">Plot 1 — Factorial plane (individuals)</p>
+      <svg width="100%" viewBox="0 0 300 230">
+        <defs><marker id="ax1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+        <line x1="30" y1="115" x2="270" y2="115" stroke="var(--color-border-secondary)" stroke-width="1" marker-end="url(#ax1)"/>
+        <line x1="150" y1="210" x2="150" y2="20" stroke="var(--color-border-secondary)" stroke-width="1" marker-end="url(#ax1)"/>
+        <text x="265" y="130" font-size="11" fill="var(--color-text-secondary)">CP1</text>
+        <text x="155" y="18" font-size="11" fill="var(--color-text-secondary)">CP2</text>
+        <circle cx="205" cy="65" r="5" fill="#185FA5" opacity=".85"/><text x="213" y="68" font-size="10" fill="var(--color-text-secondary)">I1</text>
+        <circle cx="195" cy="80" r="5" fill="#185FA5" opacity=".85"/><text x="203" y="83" font-size="10" fill="var(--color-text-secondary)">I4</text>
+        <circle cx="185" cy="75" r="5" fill="#185FA5" opacity=".85"/><text x="193" y="88" font-size="10" fill="var(--color-text-secondary)">I5</text>
+        <circle cx="97" cy="158" r="5" fill="#993556" opacity=".85"/><text x="105" y="161" font-size="10" fill="var(--color-text-secondary)">I9</text>
+        <circle cx="107" cy="168" r="5" fill="#993556" opacity=".85"/><text x="115" y="171" font-size="10" fill="var(--color-text-secondary)">I10</text>
+        <circle cx="160" cy="125" r="5" fill="#0F6E56" opacity=".85"/>
+        <circle cx="153" cy="108" r="5" fill="#0F6E56" opacity=".85"/>
+        <circle cx="175" cy="135" r="5" fill="#888780" opacity=".7"/>
+        <circle cx="140" cy="100" r="5" fill="#888780" opacity=".7"/>
+        <text x="150" y="220" text-anchor="middle" font-size="10" fill="var(--color-text-secondary)">Each dot = one child. Nearby = similar profile.</text>
+      </svg>
+      <div class="cbox" style="margin:.6rem 0 0">
+        <p style="font-weight:500">How to read it</p>
+        <p>Children that cluster together have similar score profiles across all 6 subtests. Children far apart are very different. Children far from the centre are well-characterised by this plane.</p>
+      </div>
+    </div>
+    <div>
+      <p style="font-weight:500;margin-bottom:6px">Plot 2 — Correlation circle (variables)</p>
+      <svg width="100%" viewBox="0 0 300 230">
+        <defs><marker id="ax2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+        <circle cx="150" cy="115" r="88" fill="none" stroke="var(--color-border-secondary)" stroke-width="0.5"/>
+        <line x1="30" y1="115" x2="270" y2="115" stroke="var(--color-border-secondary)" stroke-width="1" marker-end="url(#ax2)"/>
+        <line x1="150" y1="210" x2="150" y2="20" stroke="var(--color-border-secondary)" stroke-width="1" marker-end="url(#ax2)"/>
+        <text x="265" y="130" font-size="11" fill="var(--color-text-secondary)">CP1</text>
+        <text x="155" y="18" font-size="11" fill="var(--color-text-secondary)">CP2</text>
+        <line x1="150" y1="115" x2="228" y2="52" stroke="#185FA5" stroke-width="1.8" marker-end="url(#ax2)"/><text x="232" y="50" font-size="10" fill="#185FA5">VOC</text>
+        <line x1="150" y1="115" x2="235" y2="75" stroke="#185FA5" stroke-width="1.8" marker-end="url(#ax2)"/><text x="239" y="75" font-size="10" fill="#185FA5">COM</text>
+        <line x1="150" y1="115" x2="230" y2="100" stroke="#185FA5" stroke-width="1.8" marker-end="url(#ax2)"/><text x="234" y="100" font-size="10" fill="#185FA5">CAL</text>
+        <line x1="150" y1="115" x2="70" y2="52" stroke="#993556" stroke-width="1.8" marker-end="url(#ax2)"/><text x="28" y="50" font-size="10" fill="#993556">CUB</text>
+        <line x1="150" y1="115" x2="72" y2="80" stroke="#993556" stroke-width="1.8" marker-end="url(#ax2)"/><text x="30" y="78" font-size="10" fill="#993556">PUZ</text>
+        <line x1="150" y1="115" x2="153" y2="32" stroke="#0F6E56" stroke-width="1.8" marker-end="url(#ax2)"/><text x="156" y="30" font-size="10" fill="#0F6E56">MEM</text>
+        <text x="150" y="222" text-anchor="middle" font-size="10" fill="var(--color-text-secondary)">Each arrow = one variable. Length = quality.</text>
+      </svg>
+      <div class="cbox" style="margin:.6rem 0 0">
+        <p style="font-weight:500">How to read it</p>
+        <p>Same direction → correlated. &nbsp;Opposite → anti-correlated. &nbsp;90° angle → uncorrelated. &nbsp;Arrow reaching the circle edge → well represented (high cos²). &nbsp;Short arrow → interpret with caution.</p>
+      </div>
+    </div>
+  </div>
+  <div class="cbox">
+    <p style="font-weight:500">Linking the two plots</p>
+    <p>If a group of individuals clusters in one direction on the factorial plane, and a group of variables points in that same direction on the correlation circle — those children score high on those variables. This is how you name and interpret the components.</p>
+  </div>
+</div>
+
+<script>
+function show(i){
+  document.querySelectorAll('.panel').forEach((p,j)=>p.classList.toggle('active',j===i));
+  document.querySelectorAll('.step-btn').forEach((b,j)=>b.classList.toggle('active',j===i));
+}
+</script>

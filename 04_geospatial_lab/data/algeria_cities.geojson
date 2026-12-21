@@ -1,0 +1,56 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          3.0588,
+          36.7538
+        ]
+      },
+      "properties": {
+        "name": "Algiers",
+        "name_ar": "الجزائر",
+        "population": 2988145,
+        "is_capital": true,
+        "wilaya_code": 16
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.6331,
+          35.6969
+        ]
+      },
+      "properties": {
+        "name": "Oran",
+        "name_ar": "وهران",
+        "population": 1454078,
+        "is_capital": false,
+        "wilaya_code": 31
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.6147,
+          36.365
+        ]
+      },
+      "properties": {
+        "name": "Constantine",
+        "name_ar": "قسنطينة",
+        "population": 938475,
+        "is_capital": false,
+        "wilaya_code": 25
+      }
+    }
+  ]
+}

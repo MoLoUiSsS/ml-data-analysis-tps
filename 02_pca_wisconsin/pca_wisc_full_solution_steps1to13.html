@@ -1,0 +1,497 @@
+
+<style>
+*{box-sizing:border-box}
+.nav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:1.2rem;position:sticky;top:0;background:var(--color-background-primary);padding:8px 0;z-index:10;border-bottom:0.5px solid var(--color-border-tertiary)}
+.nb{padding:4px 10px;border:0.5px solid var(--color-border-secondary);border-radius:20px;background:var(--color-background-primary);color:var(--color-text-secondary);font-size:11px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.nb.on{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info);font-weight:500}
+.panel{display:none}.panel.on{display:block}
+.box{background:var(--color-background-secondary);border-radius:12px;padding:.85rem 1rem;margin-bottom:.8rem;border:0.5px solid var(--color-border-tertiary)}
+.fml{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:8px;padding:.6rem .9rem;font-family:var(--font-mono);font-size:13px;margin:.5rem 0;color:var(--color-text-primary)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+p{margin:.25rem 0;font-size:13px;color:var(--color-text-primary);line-height:1.6}
+.sm{font-size:12px;color:var(--color-text-secondary)}
+.hi{color:var(--color-text-info);font-weight:500}
+.hw{color:var(--color-text-warning);font-weight:500}
+.hs{color:var(--color-text-success);font-weight:500}
+.hd{color:var(--color-text-danger);font-weight:500}
+b{font-weight:500}
+tbl{width:100%;border-collapse:collapse;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:5px 8px;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-secondary);font-weight:500;font-size:11px}
+td{padding:4px 8px;color:var(--color-text-primary);border-bottom:0.5px solid var(--color-border-tertiary)}
+tr:last-child td{border-bottom:none}
+.hi-row td{background:var(--color-background-info);color:var(--color-text-info)}
+.hw-row td{background:var(--color-background-warning);color:var(--color-text-warning)}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;margin-bottom:6px}
+.bi{background:var(--color-background-info);color:var(--color-text-info)}
+.bs{background:var(--color-background-success);color:var(--color-text-success)}
+.bw{background:var(--color-background-warning);color:var(--color-text-warning)}
+.step-title{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:.5rem}
+</style>
+
+<div class="nav" id="nav"></div>
+<div id="panels"></div>
+
+<script>
+const steps = [
+  {label:"1 · Raw Data", id:"s1"},
+  {label:"2 · Z-scores", id:"s2"},
+  {label:"3 · Correlation Matrix", id:"s3"},
+  {label:"4 · Eigenvalues", id:"s4"},
+  {label:"5 · Eigenvectors", id:"s5"},
+  {label:"6 · How many?", id:"s6"},
+  {label:"7 · Factor Scores", id:"s7"},
+  {label:"8 · Ind. CTR", id:"s8"},
+  {label:"9 · Ind. cos²", id:"s9"},
+  {label:"10 · Loadings", id:"s10"},
+  {label:"11 · Var. CTR", id:"s11"},
+  {label:"12 · Var. cos²", id:"s12"},
+  {label:"13 · The Two Plots", id:"s13"},
+];
+
+const nav = document.getElementById('nav');
+steps.forEach((s,i)=>{
+  const b = document.createElement('button');
+  b.className='nb'+(i===0?' on':'');
+  b.textContent=s.label;
+  b.onclick=()=>{
+    document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById(s.id).classList.add('on');
+  };
+  nav.appendChild(b);
+});
+
+const raw = [
+  [5,5,4,0,1,1],[4,3,3,2,2,1],[2,1,2,3,2,2],[5,3,5,3,4,3],[4,4,3,2,3,2],
+  [2,0,1,3,1,1],[3,3,4,2,4,4],[1,2,1,4,3,3],[0,1,0,3,1,0],[2,0,1,3,1,0],
+  [1,2,1,1,0,1],[4,2,4,2,1,2],[3,2,3,3,2,3],[1,0,0,3,2,2],[2,1,1,2,3,2]
+];
+const vars = ['CUB','PUZ','CAL','MEM','COM','VOC'];
+const inds = Array.from({length:15},(_,i)=>`I${i+1}`);
+
+const z = [
+  [1.5492,2.0631,1.1163,-2.435,-0.8367,-0.6978],
+  [0.9037,0.7176,0.4961,-0.4058,0.0,-.6978],
+  [-0.3873,-0.6279,-0.124,0.6088,0.0,0.1745],
+  [1.5492,0.7176,1.7365,0.6088,1.6733,1.0467],
+  [0.9037,1.3903,0.4961,-0.4058,0.8367,0.1745],
+  [-0.3873,-1.3006,-0.7442,0.6088,-0.8367,-0.6978],
+  [0.2582,0.7176,1.1163,-0.4058,1.6733,1.919],
+  [-1.0328,0.0448,-0.7442,1.6234,0.8367,1.0467],
+  [-1.6783,-0.6279,-1.3644,0.6088,-0.8367,-1.5701],
+  [-0.3873,-1.3006,-0.7442,0.6088,-0.8367,-1.5701],
+  [-1.0328,0.0448,-0.7442,-1.4204,-1.6733,-0.6978],
+  [0.9037,0.0448,1.1163,-0.4058,-0.8367,0.1745],
+  [0.2582,0.0448,0.4961,0.6088,0.0,1.0467],
+  [-1.0328,-1.3006,-1.3644,0.6088,0.0,0.1745],
+  [-0.3873,-0.6279,-0.7442,-0.4058,0.8367,0.1745]
+];
+
+const R = [
+  [1.0,0.732,0.9207,-0.4491,0.3086,0.2735],
+  [0.732,1.0,0.751,-0.6143,0.2814,0.285],
+  [0.9207,0.751,1.0,-0.3685,0.4077,0.4869],
+  [-0.4491,-0.6143,-0.3685,1.0,0.3032,0.2023],
+  [0.3086,0.2814,0.4077,0.3032,1.0,0.7819],
+  [0.2735,0.285,0.4869,0.2023,0.7819,1.0]
+];
+
+const lambdas = [3.2581,1.8372,0.443,0.2538,0.1679,0.04];
+const pct = [54.30,30.62,7.38,4.23,2.80,0.67];
+const cpct = [54.30,84.92,92.30,96.53,99.33,100.00];
+
+const evecs = [
+  [0.4969,-0.1489,0.5366,-0.0259,-0.2695,-0.608],
+  [0.4793,-0.2127,-0.3337,-0.4522,0.63,-0.1107],
+  [0.524,-0.0288,0.3731,0.2833,0.1158,0.7012],
+  [-0.2465,0.58,0.5409,-0.1953,0.5146,-0.0859],
+  [0.2982,0.5627,-0.1726,-0.5422,-0.4839,0.1911],
+  [0.3148,0.5279,-0.373,0.6184,0.1346,-0.2871]
+];
+
+const F = [
+  [2.4747,-2.9531,-0.353,-0.1592,0.0695,-0.1378],
+  [0.9333,-0.9053,0.4714,-0.5596,-0.0368,-0.0457],
+  [-0.6535,0.64,0.2196,0.2478,0.0312,0.1156],
+  [2.7021,1.414,0.8898,-0.2515,-0.1198,0.1633],
+  [1.7799,-0.117,-0.2229,-0.778,0.0997,-0.2108],
+  [-1.825,-0.1304,0.6825,0.2905,-0.1771,-0.1542],
+  [2.2603,1.4961,-0.9085,0.3439,-0.2484,0.35],
+  [-0.7028,2.1306,-0.5036,-0.3277,0.7918,-0.179],
+  [-2.7437,-0.5239,-0.1409,-0.6954,0.4054,0.3718],
+  [-2.0996,-0.5909,1.0078,-0.2489,-0.2945,0.0962],
+  [-1.2501,-1.9682,-1.0661,0.5487,0.2052,0.1037],
+  [0.961,-0.7903,0.7463,0.9133,0.1335,0.0533],
+  [0.5892,0.8434,0.2476,0.642,0.4703,-0.1669],
+  [-1.9467,0.9149,-0.3651,0.2174,-0.3624,-0.2872],
+  [-0.4789,0.5402,-0.705,-0.1833,-0.9676,-0.0722]
+];
+
+const ctr_ind = [
+  [12.53,31.65],[1.78,2.97],[0.87,1.49],[14.94,7.26],[6.48,0.05],
+  [6.82,0.06],[10.45,8.12],[1.01,16.47],[15.40,1.00],[9.02,1.27],
+  [3.20,14.06],[1.89,2.27],[0.71,2.58],[7.75,3.04],[0.47,1.06]
+];
+
+const cos2_ind = [
+  [0.4078,0.5807,0.9884],[0.3907,0.3676,0.7583],[0.4446,0.4263,0.8709],
+  [0.716,0.1961,0.9121],[0.8142,0.0035,0.8177],[0.8426,0.0043,0.8469],
+  [0.6028,0.2641,0.8669],[0.0816,0.7499,0.8315],[0.8745,0.0319,0.9064],
+  [0.7433,0.0589,0.8021],[0.2256,0.5592,0.7848],[0.312,0.211,0.523],
+  [0.1949,0.3994,0.5943],[0.7548,0.1667,0.9215],[0.1151,0.1464,0.2615]
+];
+
+const loadings = [
+  [0.897,-0.2018,0.3571,-0.013,-0.1104,-0.1217],
+  [0.8652,-0.2883,-0.2221,-0.2278,0.2582,-0.0222],
+  [0.9458,-0.039,0.2484,0.1427,0.0475,0.1403],
+  [-0.4449,0.7861,0.36,-0.0984,0.2109,-0.0172],
+  [0.5382,0.7627,-0.1149,-0.2731,-0.1983,0.0382],
+  [0.5683,0.7156,-0.2482,0.3115,0.0552,-0.0575]
+];
+
+const ctr_var = [
+  [24.69,2.22],[22.97,4.52],[27.45,0.08],[6.08,33.64],[8.89,31.67],[9.91,27.87]
+];
+
+const cos2_var = [
+  [0.8046,0.0407,0.8453],[0.7485,0.0831,0.8316],[0.8945,0.0015,0.896],
+  [0.198,0.618,0.816],[0.2897,0.5818,0.8714],[0.3229,0.5121,0.835]
+];
+
+function fmt(v,d=4){return v>=0?'+'+v.toFixed(d):v.toFixed(d)}
+function fmtN(v,d=4){return v.toFixed(d)}
+function bar(v,max=100,color='#185FA5'){
+  const w=Math.round(Math.abs(v)/max*80);
+  return `<div style="display:inline-block;width:${w}px;height:8px;background:${color};border-radius:2px;vertical-align:middle;margin-left:4px"></div>`;
+}
+
+const content = {
+s1:`<div class="step-title">Step 1 — The raw data (WISC scores)</div>
+<div class="box"><span class="badge bi">What is this?</span>
+<p>We have <b>15 children</b> each tested on <b>6 subtests</b>. Scores range from 0 to 5. This is the starting point — everything in PCA comes from this table.</p>
+<p class="sm" style="margin-top:.4rem">CUB = Kohs cubes · PUZ = Object assembly · CAL = Mental calculation · MEM = Immediate memory · COM = Sentence comprehension · VOC = Vocabulary</p></div>
+<table><tr><th>Child</th>${vars.map(v=>`<th>${v}</th>`).join('')}</tr>
+${raw.map((r,i)=>`<tr><td><b>${inds[i]}</b></td>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}
+</table>
+<div class="box" style="margin-top:.8rem"><p><b>Notice:</b> MEM scores look different from the rest — children who score high on CUB/PUZ/CAL tend to score <span class="hd">low</span> on MEM. That negative relationship will show up in the correlation matrix later.</p></div>`,
+
+s2:`<div class="step-title">Step 2 — Standardising: computing z-scores</div>
+<div class="box"><span class="badge bi">Why standardise?</span>
+<p>The 6 subtests all have different means and spreads. If we don't standardise, variables with bigger numbers will dominate the analysis unfairly. After standardising, every variable has <b>mean = 0</b> and <b>standard deviation = 1</b>.</p>
+<div class="fml">z<sub>ij</sub> = (x<sub>ij</sub> − mean<sub>j</sub>) / std<sub>j</sub></div></div>
+<div class="g3" style="margin-bottom:.8rem">
+${vars.map((v,j)=>{
+  const m=[2.6,1.9333,2.2,2.4,2.0,1.8][j];
+  const s=[1.5492,1.4864,1.6125,0.9856,1.1952,1.1464][j];
+  return `<div class="box" style="margin:0"><p style="font-weight:500">${v}</p><p>mean = <span class="hi">${m.toFixed(4)}</span></p><p>std = <span class="hw">${s.toFixed(4)}</span></p></div>`;
+}).join('')}
+</div>
+<table><tr><th>Child</th>${vars.map(v=>`<th>${v}</th>`).join('')}</tr>
+${z.map((r,i)=>`<tr><td><b>${inds[i]}</b></td>${r.map(v=>`<td style="color:${v>0?'var(--color-text-info)':'var(--color-text-danger)'}">${fmt(v,4)}</td>`).join('')}</tr>`).join('')}
+</table>
+<div class="box" style="margin-top:.8rem"><p><b>Reading the table:</b> A positive z means the child scored <i>above average</i> on that subtest. Negative = below average. I1 is far above average on PUZ (+2.06) but far below on MEM (−2.44).</p></div>`,
+
+s3:`<div class="step-title">Step 3 — The correlation matrix</div>
+<div class="box"><span class="badge bi">What is this?</span>
+<p>The correlation matrix shows how strongly every pair of variables moves together. Each cell is a Pearson correlation (−1 to +1). This is computed from the z-scores.</p>
+<p class="sm" style="margin-top:.3rem">In standardised PCA, we work with the correlation matrix (not covariance), so all 6 variables are treated equally.</p></div>
+<table><tr><th></th>${vars.map(v=>`<th>${v}</th>`).join('')}</tr>
+${R.map((row,i)=>`<tr><td><b>${vars[i]}</b></td>${row.map((v,j)=>{
+  const abs=Math.abs(v);
+  let bg='';
+  if(i!==j){if(abs>0.7)bg=v>0?'color:var(--color-text-info)':'color:var(--color-text-danger)';}
+  return `<td style="${bg};font-weight:${abs>0.7&&i!==j?'500':'400'}">${v.toFixed(4)}</td>`;
+}).join('')}</tr>`).join('')}
+</table>
+<div class="g2" style="margin-top:.8rem">
+<div class="box" style="margin:0"><p><b>Strong positive correlations (blue):</b></p>
+<p>CUB–CAL = <span class="hi">0.921</span> · CUB–PUZ = <span class="hi">0.732</span> · PUZ–CAL = <span class="hi">0.751</span> · COM–VOC = <span class="hi">0.782</span></p>
+<p class="sm">These variables tend to rise and fall together.</p></div>
+<div class="box" style="margin:0"><p><b>Negative correlations (red):</b></p>
+<p>MEM–PUZ = <span class="hd">−0.614</span> · MEM–CUB = <span class="hd">−0.449</span></p>
+<p class="sm">Children who score high on memory tend to score lower on spatial tasks.</p></div>
+</div>`,
+
+s4:`<div class="step-title">Step 4 — Eigenvalues: how much does each component explain?</div>
+<div class="box"><span class="badge bi">What is an eigenvalue?</span>
+<p>PCA finds new axes (principal components) that capture as much variance as possible. The <b>eigenvalue λ</b> of a component tells you how much of the total variance that component captures.</p>
+<p class="sm" style="margin-top:.3rem">Since we standardised 6 variables, the total variance = 6. So each eigenvalue is a share of that 6.</p></div>
+<table><tr><th>Component</th><th>λ (eigenvalue)</th><th>% inertia</th><th>Cumulative %</th><th>λ > 1?</th></tr>
+${lambdas.map((l,k)=>`<tr class="${k<2?'hi-row':''}">
+<td><b>CP${k+1}</b></td><td>${l.toFixed(4)}</td><td>${pct[k].toFixed(2)}%</td><td>${cpct[k].toFixed(2)}%</td>
+<td>${l>1?'<span class="hs">✓ Yes</span>':'<span style="color:var(--color-text-secondary)">No</span>'}</td></tr>`).join('')}
+</table>
+<div class="box" style="margin-top:.8rem"><p><b>The sum of eigenvalues = ${lambdas.reduce((a,b)=>a+b,0).toFixed(0)} = p = 6</b> (the number of variables). This always holds. Each eigenvalue is the "amount of variance" that component captures.</p></div>
+<div class="box"><p><b>Scree plot (histogram of eigenvalues):</b></p>
+<svg width="100%" viewBox="0 0 640 180">
+${lambdas.map((l,k)=>{
+  const h=Math.round(l/3.5*130);
+  const x=40+k*95;
+  const color=k<2?'#185FA5':'#888780';
+  return `<rect x="${x}" y="${170-h}" width="70" height="${h}" fill="${color}" rx="4" opacity=".85"/>
+<text x="${x+35}" y="${170-h-6}" text-anchor="middle" font-size="11" fill="${color}">${l.toFixed(2)}</text>
+<text x="${x+35}" y="178" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">CP${k+1}</text>`;
+}).join('')}
+<line x1="30" y1="${170-Math.round(1/3.5*130)}" x2="610" y2="${170-Math.round(1/3.5*130)}" stroke="#BA7517" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="612" y="${170-Math.round(1/3.5*130)+4}" font-size="11" fill="#BA7517">λ=1</text>
+</svg>
+<p class="sm">Blue bars = kept (λ > 1). Gray bars = dropped. The dashed line is the Kaiser threshold.</p></div>`,
+
+s5:`<div class="step-title">Step 5 — Eigenvectors: the directions of the new axes</div>
+<div class="box"><span class="badge bi">What is an eigenvector?</span>
+<p>Each principal component is a <b>direction</b> in the 6-variable space. The eigenvector tells you that direction as a list of 6 numbers (one per variable). These are the "weights" applied to the variables to create each component.</p>
+<p class="sm" style="margin-top:.3rem">Each eigenvector has length = 1 (unit vector). The signs (+ or −) tell you which way each variable points on that axis.</p></div>
+<table><tr><th>Variable</th><th>CP1</th><th>CP2</th><th>CP3</th><th>CP4</th><th>CP5</th><th>CP6</th></tr>
+${evecs.map((row,i)=>`<tr><td><b>${vars[i]}</b></td>${row.map((v,k)=>`<td style="color:${k<2?(v>0?'var(--color-text-info)':'var(--color-text-danger)'):'var(--color-text-secondary)'};font-weight:${k<2?'500':'400'}">${fmt(v,4)}</td>`).join('')}</tr>`).join('')}
+</table>
+<div class="g2" style="margin-top:.8rem">
+<div class="box" style="margin:0"><p><b>Reading CP1 (first column):</b></p>
+<p>CUB (+0.497), PUZ (+0.479), CAL (+0.524) → large positive weights</p>
+<p>MEM (−0.247) → negative weight</p>
+<p class="sm" style="margin-top:.3rem">CP1 contrasts spatial/calculation skills vs. memory.</p></div>
+<div class="box" style="margin:0"><p><b>Reading CP2 (second column):</b></p>
+<p>MEM (+0.580), COM (+0.563), VOC (+0.528) → large positive weights</p>
+<p>CUB (−0.149), PUZ (−0.213) → slight negative</p>
+<p class="sm" style="margin-top:.3rem">CP2 captures verbal/memory skills.</p></div>
+</div>`,
+
+s6:`<div class="step-title">Step 6 — How many components to keep?</div>
+<div class="box"><span class="badge bs">Answer: keep CP1 and CP2</span>
+<p>We apply all three rules and they all agree:</p></div>
+<div class="g3">
+<div class="box" style="margin:0"><p><b>Rule 1 — Kaiser (λ > 1)</b></p>
+<p>CP1: λ = <span class="hi">3.258</span> ✓</p>
+<p>CP2: λ = <span class="hi">1.837</span> ✓</p>
+<p>CP3: λ = <span class="hd">0.443</span> ✗</p>
+<p class="sm" style="margin-top:.3rem">Only 2 components pass the threshold.</p></div>
+<div class="box" style="margin:0"><p><b>Rule 2 — Cumulative %</b></p>
+<p>CP1 alone: <span class="hi">54.30%</span></p>
+<p>CP1+CP2: <span class="hi">84.92%</span> ✓</p>
+<p>That exceeds the 70–80% target — we stop here.</p></div>
+<div class="box" style="margin:0"><p><b>Rule 3 — Scree plot</b></p>
+<p>The curve drops steeply from CP2 to CP3 (1.837 → 0.443). The <span class="hw">elbow</span> is between CP2 and CP3 → keep CP1 and CP2.</p></div>
+</div>
+<div class="box" style="margin-top:.8rem"><p><b>Conclusion:</b> We reduce 6 variables to <span class="hs">2 principal components</span> while retaining <span class="hs">84.92%</span> of the total information. We lose only 15% — an excellent trade-off.</p></div>`,
+
+s7:`<div class="step-title">Step 7 — Factor scores: where each child sits on the new axes</div>
+<div class="box"><span class="badge bi">What are factor scores?</span>
+<p>We project each child into the new PCA space. The factor score F<sub>ik</sub> is the coordinate of child i on component k. It is computed as a weighted sum of their z-scores, where the weights come from the eigenvector.</p>
+<div class="fml">F<sub>ik</sub> = z<sub>i1</sub>×u<sub>k1</sub> + z<sub>i2</sub>×u<sub>k2</sub> + … + z<sub>i6</sub>×u<sub>k6</sub></div></div>
+<div class="box"><p><b>Worked example — Child I1 on CP1:</b></p>
+<p>z = [+1.549, +2.063, +1.116, −2.435, −0.837, −0.698]</p>
+<p>u₁ = [+0.497, +0.479, +0.524, −0.247, +0.298, +0.315]</p>
+<p style="margin-top:.3rem">(+1.549×0.497) + (2.063×0.479) + (1.116×0.524) + (−2.435×−0.247) + (−0.837×0.298) + (−0.698×0.315)</p>
+<p>= 0.770 + 0.988 + 0.585 + 0.601 − 0.249 − 0.220 = <span class="hi">+2.475</span></p>
+<p class="sm" style="margin-top:.3rem">I1 has a high positive score on CP1 → above-average on spatial/calculation skills.</p></div>
+<table><tr><th>Child</th><th>CP1</th><th>CP2</th><th>Interpretation</th></tr>
+${F.map((r,i)=>{
+  let interp='';
+  if(r[0]>2&&r[1]<-1)interp='High spatial, low verbal-memory';
+  else if(r[0]>2&&r[1]>1)interp='High spatial AND verbal-memory';
+  else if(r[0]<-2&&r[1]<0)interp='Low spatial, average verbal';
+  else if(r[0]<-1&&r[1]>0)interp='Low spatial, higher verbal-memory';
+  else if(r[1]>2)interp='Strong verbal-memory';
+  else if(r[1]<-1.5)interp='Low verbal-memory';
+  else interp='Average profile';
+  return `<tr><td><b>${inds[i]}</b></td>
+  <td style="color:${r[0]>1.5?'var(--color-text-info)':r[0]<-1.5?'var(--color-text-danger)':'var(--color-text-primary)'};font-weight:500">${fmt(r[0],4)}</td>
+  <td style="color:${r[1]>1.5?'var(--color-text-success)':r[1]<-1.5?'var(--color-text-warning)':'var(--color-text-primary)'};font-weight:500">${fmt(r[1],4)}</td>
+  <td class="sm">${interp}</td></tr>`;
+}).join('')}
+</table>`,
+
+s8:`<div class="step-title">Step 8 — Individual contributions (CTR): who built each axis?</div>
+<div class="box"><span class="badge bi">What is CTR?</span>
+<p>CTR tells you how much each child is <i>responsible</i> for pulling an axis in its direction. Children far from the centre (large |F|) have large CTRs.</p>
+<div class="fml">CTR<sub>ik</sub> = F<sub>ik</sub>² / (n × λ<sub>k</sub>) × 100</div>
+<p class="sm" style="margin-top:.3rem">n = 15, λ₁ = 3.258, λ₂ = 1.837. Fair share = 100/15 = <b>6.67%</b> per child.</p></div>
+<div class="box"><p><b>Worked example — I9 on CP1:</b></p>
+<p>F<sub>I9,1</sub> = −2.744 → CTR = (−2.744)² / (15 × 3.258) × 100 = 7.529 / 48.87 × 100 = <span class="hi">15.40%</span></p>
+<p class="sm">I9 contributes 15.40% to CP1 — more than twice the fair share. I9 strongly defines the negative end of CP1.</p></div>
+<table><tr><th>Child</th><th>CTR CP1 (%)</th><th></th><th>CTR CP2 (%)</th><th></th></tr>
+${ctr_ind.map((r,i)=>`<tr>
+<td><b>${inds[i]}</b></td>
+<td style="color:${r[0]>6.67?'var(--color-text-info)':'var(--color-text-secondary)'};font-weight:${r[0]>6.67?'500':'400'}">${r[0].toFixed(2)}%</td>
+<td>${bar(r[0],32,r[0]>6.67?'#185FA5':'#888780')}</td>
+<td style="color:${r[1]>6.67?'var(--color-text-success)':'var(--color-text-secondary)'};font-weight:${r[1]>6.67?'500':'400'}">${r[1].toFixed(2)}%</td>
+<td>${bar(r[1],32,r[1]>6.67?'#1D9E75':'#888780')}</td>
+</tr>`).join('')}
+</table>
+<div class="box" style="margin-top:.8rem">
+<p><b>Key drivers of CP1:</b> I9 (15.40%), I4 (14.94%), I1 (12.53%), I7 (10.45%)</p>
+<p><b>Key drivers of CP2:</b> I1 (31.65%), I8 (16.47%), I11 (14.06%)</p>
+</div>`,
+
+s9:`<div class="step-title">Step 9 — Individual cos²: is each child well represented?</div>
+<div class="box"><span class="badge bi">What is cos²?</span>
+<p>cos² measures the <b>quality of representation</b> of each child in the (CP1, CP2) plane. A child with high cos² is faithfully shown in the plot. A child with low cos² is mostly "hidden" in other dimensions — their position in the plot can be misleading.</p>
+<div class="fml">cos²(i, CP<sub>k</sub>) = F<sub>ik</sub>² / (F<sub>i1</sub>² + F<sub>i2</sub>² + … + F<sub>i6</sub>²)</div></div>
+<div class="box"><p><b>Worked example — I1:</b></p>
+<p>F² values: [2.4747², 2.9531², 0.353², 0.1592², 0.0695², 0.1378²] = [6.124, 8.721, 0.125, 0.025, 0.005, 0.019]</p>
+<p>Sum = 15.019</p>
+<p>cos²(I1,CP1) = 6.124/15.019 = <span class="hi">0.408</span> · cos²(I1,CP2) = 8.721/15.019 = <span class="hi">0.581</span></p>
+<p>cos²<sub>plane</sub> = 0.408 + 0.581 = <span class="hs">0.988</span> → I1 is extremely well represented!</p></div>
+<table><tr><th>Child</th><th>cos² CP1</th><th>cos² CP2</th><th>cos² plane</th><th>Quality</th></tr>
+${cos2_ind.map((r,i)=>`<tr>
+<td><b>${inds[i]}</b></td>
+<td>${r[0].toFixed(4)}</td>
+<td>${r[1].toFixed(4)}</td>
+<td style="font-weight:500;color:${r[2]>0.7?'var(--color-text-success)':r[2]<0.5?'var(--color-text-danger)':'var(--color-text-warning)'}">${r[2].toFixed(4)}</td>
+<td class="sm">${r[2]>0.8?'✓ Excellent':r[2]>0.6?'Good':r[2]>0.4?'⚠ Moderate':'✗ Poor'}</td>
+</tr>`).join('')}
+</table>
+<div class="box" style="margin-top:.8rem">
+<p><b>Warning:</b> I15 has cos² = <span class="hd">0.2615</span> — very poorly represented. Its position on the factorial plane should be interpreted with extreme caution.</p>
+<p>I12 (0.523) and I13 (0.594) are also only moderately represented.</p>
+</div>`,
+
+s10:`<div class="step-title">Step 10 — Loadings: correlation between variables and components</div>
+<div class="box"><span class="badge bi">What is a loading?</span>
+<p>A loading r<sub>jk</sub> is the <b>Pearson correlation</b> between variable j and component k. It answers: "How strongly does this subtest align with this axis?" Range: −1 to +1.</p>
+<p class="sm" style="margin-top:.3rem">Loadings are the numbers that become arrows on the correlation circle. Arrow length = |loading| = correlation strength.</p>
+<div class="fml">r<sub>jk</sub> = u<sub>kj</sub> × √λ<sub>k</sub></div></div>
+<div class="box"><p><b>Worked example — CAL on CP1:</b></p>
+<p>u<sub>1,CAL</sub> = 0.5240, λ₁ = 3.2581, √3.2581 = 1.8050</p>
+<p>r<sub>CAL,1</sub> = 0.5240 × 1.8050 = <span class="hi">+0.9458</span></p>
+<p class="sm">CAL has a near-perfect positive correlation with CP1. Children who score high on CP1 are almost certainly high on mental calculation.</p></div>
+<table><tr><th>Variable</th><th>CP1</th><th>CP2</th><th>CP3</th><th>CP4</th><th>CP5</th><th>CP6</th></tr>
+${loadings.map((row,i)=>`<tr><td><b>${vars[i]}</b></td>${row.map((v,k)=>{
+  const abs=Math.abs(v);
+  const color=k===0?(v>0?'var(--color-text-info)':'var(--color-text-danger)'):k===1?(v>0?'var(--color-text-success)':'var(--color-text-warning)'):'var(--color-text-secondary)';
+  const fw=abs>0.5&&k<2?'500':'400';
+  return `<td style="color:${color};font-weight:${fw}">${fmt(v,4)}</td>`;
+}).join('')}</tr>`).join('')}
+</table>
+<div class="g2" style="margin-top:.8rem">
+<div class="box" style="margin:0"><p><b>CP1 (blue) — "Spatial/Calculation" axis:</b></p>
+<p>CUB = <span class="hi">+0.897</span> · PUZ = <span class="hi">+0.865</span> · CAL = <span class="hi">+0.946</span></p>
+<p>MEM = <span class="hd">−0.445</span></p></div>
+<div class="box" style="margin:0"><p><b>CP2 (green) — "Verbal/Memory" axis:</b></p>
+<p>MEM = <span class="hs">+0.786</span> · COM = <span class="hs">+0.763</span> · VOC = <span class="hs">+0.716</span></p></div>
+</div>`,
+
+s11:`<div class="step-title">Step 11 — Variable contributions (CTR): which variable drives each component?</div>
+<div class="box"><span class="badge bi">What is variable CTR?</span>
+<p>Just like individuals, variables contribute different amounts to each component. A variable with high CTR on CP1 is the main reason CP1 exists in the way it does.</p>
+<div class="fml">CTR<sub>jk</sub> = r<sub>jk</sub>² / λ<sub>k</sub> × 100</div>
+<p class="sm" style="margin-top:.3rem">Fair share = 100/6 = <b>16.67%</b> per variable. CTR >> 16.67% = key variable for that component.</p></div>
+<div class="box"><p><b>Worked example — CAL on CP1:</b></p>
+<p>r<sub>CAL,1</sub> = 0.9458, λ₁ = 3.2581</p>
+<p>CTR = 0.9458² / 3.2581 × 100 = 0.8945 / 3.2581 × 100 = <span class="hi">27.45%</span></p>
+<p class="sm">CAL alone explains more than a quarter of CP1. Well above the 16.67% fair share.</p></div>
+<table><tr><th>Variable</th><th>CTR CP1 (%)</th><th></th><th>CTR CP2 (%)</th><th></th></tr>
+${ctr_var.map((r,i)=>`<tr>
+<td><b>${vars[i]}</b></td>
+<td style="color:${r[0]>16.67?'var(--color-text-info)':'var(--color-text-secondary)'};font-weight:${r[0]>16.67?'500':'400'}">${r[0].toFixed(2)}%</td>
+<td>${bar(r[0],35,r[0]>16.67?'#185FA5':'#888780')}</td>
+<td style="color:${r[1]>16.67?'var(--color-text-success)':'var(--color-text-secondary)'};font-weight:${r[1]>16.67?'500':'400'}">${r[1].toFixed(2)}%</td>
+<td>${bar(r[1],35,r[1]>16.67?'#1D9E75':'#888780')}</td>
+</tr>`).join('')}
+</table>
+<div class="g2" style="margin-top:.8rem">
+<div class="box" style="margin:0"><p><b>CP1 is mainly built by:</b> CAL (27.45%), CUB (24.69%), PUZ (22.97%)</p><p class="sm">→ CP1 = "spatial + calculation" dimension</p></div>
+<div class="box" style="margin:0"><p><b>CP2 is mainly built by:</b> MEM (33.64%), COM (31.67%), VOC (27.87%)</p><p class="sm">→ CP2 = "verbal + memory" dimension</p></div>
+</div>`,
+
+s12:`<div class="step-title">Step 12 — Variable cos²: are the arrows on the circle trustworthy?</div>
+<div class="box"><span class="badge bi">What is variable cos²?</span>
+<p>cos² tells you how well a variable is represented in the plane you are looking at. A variable with cos²<sub>plane</sub> close to 1 is faithfully shown by its arrow. A short arrow could mean either "weak relationship" OR "the relationship is real but in a direction you can't see." cos² distinguishes the two cases.</p>
+<div class="fml">cos²(j, CP<sub>k</sub>) = r<sub>jk</sub>² &nbsp;&nbsp;(just the loading squared)</div>
+<p class="sm" style="margin-top:.3rem">For the plane: cos²<sub>plane</sub> = r²<sub>j1</sub> + r²<sub>j2</sub></p></div>
+<div class="box"><p><b>Worked example — CAL:</b></p>
+<p>r<sub>CAL,1</sub> = 0.9458 → cos²(CAL,CP1) = 0.9458² = <span class="hi">0.8945</span></p>
+<p>r<sub>CAL,2</sub> = −0.0390 → cos²(CAL,CP2) = 0.039² = <span class="sm">0.0015</span></p>
+<p>cos²<sub>plane</sub> = 0.8945 + 0.0015 = <span class="hs">0.8960</span></p>
+<p class="sm">CAL is very well represented — its arrow on the circle is long and reliable.</p></div>
+<table><tr><th>Variable</th><th>cos² CP1</th><th>cos² CP2</th><th>cos² plane</th><th>Quality</th></tr>
+${cos2_var.map((r,i)=>`<tr>
+<td><b>${vars[i]}</b></td>
+<td>${r[0].toFixed(4)}</td>
+<td>${r[1].toFixed(4)}</td>
+<td style="font-weight:500;color:${r[2]>0.8?'var(--color-text-success)':r[2]>0.6?'var(--color-text-warning)':'var(--color-text-danger)'}">${r[2].toFixed(4)}</td>
+<td class="sm">${r[2]>0.8?'✓ Excellent':r[2]>0.6?'Good':'Moderate'}</td>
+</tr>`).join('')}
+</table>
+<div class="box" style="margin-top:.8rem">
+<p><b>All 6 variables are reasonably well represented</b> (cos² ≥ 0.816). The graphical presentation in the (CP1,CP2) plane is therefore justified for all variables. You can trust the correlation circle.</p>
+</div>`,
+
+s13:`<div class="step-title">Step 13 — The two plots: factorial plane + correlation circle</div>
+<div class="box"><span class="badge bi">Two plots, same axes</span>
+<p>Every PCA produces exactly two plots on the axes CP1 (horizontal) and CP2 (vertical). They are read together to build a full interpretation.</p></div>
+<div class="g2">
+<div>
+<p style="font-weight:500;margin-bottom:6px">Plot 1 — Factorial plane (individuals)</p>
+<svg width="100%" viewBox="0 0 300 280">
+<defs><marker id="fax" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<line x1="20" y1="140" x2="285" y2="140" stroke="var(--color-border-secondary)" stroke-width="1" marker-end="url(#fax)"/>
+<line x1="150" y1="275" x2="150" y2="10" stroke="var(--color-border-secondary)" stroke-width="1" marker-end="url(#fax)"/>
+<text x="280" y="155" font-size="10" fill="var(--color-text-secondary)">CP1</text>
+<text x="154" y="10" font-size="10" fill="var(--color-text-secondary)">CP2</text>
+<text x="135" y="155" font-size="9" fill="var(--color-text-secondary)">0</text>
+${F.map((r,i)=>{
+  const px=150+r[0]*28;
+  const py=140-r[1]*28;
+  const cos2=cos2_ind[i][2];
+  const color=cos2>0.7?'#185FA5':cos2>0.5?'#BA7517':'#993556';
+  return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${color}" opacity=".85"/>
+<text x="${(px+6).toFixed(1)}" y="${(py+3).toFixed(1)}" font-size="9" fill="var(--color-text-secondary)">${inds[i]}</text>`;
+}).join('')}
+</svg>
+<div class="box"><p class="sm"><span style="color:#185FA5">●</span> cos² > 0.7 (reliable) &nbsp;<span style="color:#BA7517">●</span> 0.5–0.7 &nbsp;<span style="color:#993556">●</span> cos² < 0.5 (caution)</p>
+<p class="sm" style="margin-top:.3rem"><b>Right side (high CP1):</b> I1, I4, I5, I7, I12 → strong spatial/calc performers</p>
+<p class="sm"><b>Left side (low CP1):</b> I9, I10, I14 → weak spatial/calc</p>
+<p class="sm"><b>Top (high CP2):</b> I4, I7, I8, I13 → strong verbal/memory</p>
+<p class="sm"><b>Bottom (low CP2):</b> I1, I11 → weaker verbal/memory</p>
+</div>
+</div>
+<div>
+<p style="font-weight:500;margin-bottom:6px">Plot 2 — Correlation circle (variables)</p>
+<svg width="100%" viewBox="0 0 300 280">
+<defs><marker id="cax" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<circle cx="150" cy="140" r="110" fill="none" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>
+<line x1="20" y1="140" x2="285" y2="140" stroke="var(--color-border-secondary)" stroke-width="1" marker-end="url(#cax)"/>
+<line x1="150" y1="275" x2="150" y2="10" stroke="var(--color-border-secondary)" stroke-width="1" marker-end="url(#cax)"/>
+<text x="280" y="155" font-size="10" fill="var(--color-text-secondary)">CP1</text>
+<text x="154" y="10" font-size="10" fill="var(--color-text-secondary)">CP2</text>
+${loadings.map((row,i)=>{
+  const x=150+row[0]*110;
+  const y=140-row[1]*110;
+  const colors=['#185FA5','#185FA5','#185FA5','#1D9E75','#1D9E75','#1D9E75'];
+  const c=colors[i];
+  return `<line x1="150" y1="140" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${c}" stroke-width="1.8" marker-end="url(#cax)"/>
+<text x="${(x+(x>150?5:-5)).toFixed(1)}" y="${(y+(y<140?-4:12)).toFixed(1)}" font-size="10" fill="${c}" text-anchor="${x>150?'start':'end'}">${vars[i]}</text>`;
+}).join('')}
+</svg>
+<div class="box">
+<p class="sm"><span style="color:#185FA5">→</span> CUB, PUZ, CAL point right (high CP1 = spatial) and slightly down</p>
+<p class="sm"><span style="color:#1D9E75">↑</span> MEM, COM, VOC point upward (high CP2 = verbal/memory)</p>
+<p class="sm" style="margin-top:.3rem"><b>CUB–CAL angle is tiny</b> → r = 0.921, very strongly correlated</p>
+<p class="sm"><b>CAL–MEM are almost perpendicular</b> → near-zero correlation on these axes</p>
+<p class="sm"><b>COM–VOC angle is small</b> → r = 0.782, strongly correlated</p>
+<p class="sm" style="margin-top:.3rem">All arrows reach near the circle edge → all variables well represented (cos² ≥ 0.816) ✓</p>
+</div>
+</div>
+</div>
+<div class="box" style="margin-top:.8rem">
+<p style="font-weight:500">Final interpretation — linking both plots</p>
+<p>Children on the right (I1, I4, I7) score high on CUB, PUZ, CAL. They are the <b>spatial/calculation</b> children.</p>
+<p>Children at the top (I4, I7, I8) score high on MEM, COM, VOC. They are the <b>verbal/memory</b> children.</p>
+<p>I4 and I7 are both far right AND far up → <span class="hs">well-rounded high performers on all subtests.</span></p>
+<p>I9 and I10 are far left → <span class="hd">consistently weak on spatial and calculation tasks.</span></p>
+</div>`
+};
+
+const panels = document.getElementById('panels');
+steps.forEach(s=>{
+  const d=document.createElement('div');
+  d.className='panel'+(s.id==='s1'?' on':'');
+  d.id=s.id;
+  d.innerHTML=content[s.id]||'<p>Coming soon</p>';
+  panels.appendChild(d);
+});
+</script>

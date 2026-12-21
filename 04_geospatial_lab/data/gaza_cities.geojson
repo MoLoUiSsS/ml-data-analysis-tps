@@ -1,0 +1,53 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.4668,
+          31.5018
+        ]
+      },
+      "properties": {
+        "name": "Gaza City",
+        "name_ar": "غزة",
+        "population": 625824,
+        "governorate": "Gaza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.3061,
+          31.3462
+        ]
+      },
+      "properties": {
+        "name": "Khan Yunis",
+        "name_ar": "خان يونس",
+        "population": 350514,
+        "governorate": "Khan Yunis"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.2454,
+          31.2965
+        ]
+      },
+      "properties": {
+        "name": "Rafah",
+        "name_ar": "رفح",
+        "population": 225538,
+        "governorate": "Rafah"
+      }
+    }
+  ]
+}
